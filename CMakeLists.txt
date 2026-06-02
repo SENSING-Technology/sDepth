@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(demo)
+project(sDepth_Demo)
 set(CMAKE_CXX_STANDARD 17)
 
 # ================================
@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD 17)
 # ================================
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include             
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/opencv4    
+    # ${CMAKE_CURRENT_SOURCE_DIR}/include/opencv4    
 )
 
 # ================================
@@ -15,33 +15,31 @@ include_directories(
 # ================================
 link_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/lib                 
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/opencv          
+    # ${CMAKE_CURRENT_SOURCE_DIR}/lib/opencv          
 )
 
-# ================================
-# OpenCV Libraries
-# ================================
-set(OpenCV_LIBS
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/opencv/libopencv_core.so
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/opencv/libopencv_imgproc.so
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/opencv/libopencv_highgui.so
-    ${CMAKE_CURRENT_SOURCE_DIR}/lib/opencv/libopencv_imgcodecs.so
-)
+find_package(OpenCV REQUIRED)
+if(NOT OpenCV_FOUND)
+    message(FATAL_ERROR "OpenCV not found!")
+endif()
+message(STATUS "Found OpenCV: ${OpenCV_LIBS}")
 
 # ================================
 # Build executable
 # ================================
-add_executable(demo samples/main.cpp)
+add_executable(sDepth_Demo sample/main.cpp)
 
 # ================================
 # Link libraries
 # ================================
-target_link_libraries(demo
+target_link_libraries(sDepth_Demo
     sDepth          
     ${OpenCV_LIBS}
 )
 
-set_target_properties(demo PROPERTIES
+set(DEMO_OUTPUT_DIR "${CMAKE_BINARY_DIR}/../bin")
+set_target_properties(sDepth_Demo PROPERTIES
     BUILD_RPATH "\$ORIGIN/../lib:\$ORIGIN/../lib/opencv"
     INSTALL_RPATH "\$ORIGIN/../lib:\$ORIGIN/../lib/opencv"
+    RUNTIME_OUTPUT_DIRECTORY ${DEMO_OUTPUT_DIR}
 )

@@ -1,4 +1,4 @@
-# Binocular Depth Estimation SDK
+# sDepth SDK
 
 This project is a binocular depth estimation SDK based on C++ and TensorRT, running on NVIDIA Jetson Orin platform or the NVIDIA Jetson Thor platform.
 
@@ -17,25 +17,17 @@ This project is a binocular depth estimation SDK based on C++ and TensorRT, runn
 sDepth/
 ├── CMakeLists.txt
 ├── README.md
-├── app/
-│   ├── orin/
-│   └── thor/
-│       ├── S36/
-│       └── S56/
 ├── config/
 │   ├── stereo_calibration.json
-│   └── stereodepth.enc
+│   └── vendor_public.pem
 ├── include/
 │   ├── opencv4/
-│   ├── SG_StereoDepth_api.h
-│   └── SG_StereoDepth_def.h
+│   └── SG_StereoDepth_api.h
 │── lib/
 │   ├── opencv/
 │   └── libsDepth.so
-│── picture/
-│   ├── left0000.png
-│   └── right0000.png
-│
+│── tools/
+|    └── device_finger 
 └── samples/
     └── main.cpp
 
@@ -47,7 +39,7 @@ sDepth/
 
 ```bash
 sudo apt update
-sudo apt install cmake build-essential
+sudo sudo apt install -y cmake build-essential v4l-utils nvidia-jetpack
 ```
 
 ### 2. Manual Build
@@ -62,36 +54,41 @@ sudo apt install cmake build-essential
 
 ## Compilation Output
 
-The executable program is generated in the `sDepth/build` directory:
+The executable program is generated in the `sDepth/bin` directory:
 
 ```bash
-demo 
+sDepth_Demo  
 ```
 
 ## Run Example
 
+#### 1. Offline mode: Input binocular images and output depth map
 ```bash
-./demo <keyfile_name>
+./sDepth_Demo -mode 0 -left left.jpg -right right.jpg -width 1920 -height 1536 -enc <model_filename> -lic <license_filename> -key ../config/vendor_public.pem
 ```
-
-- **`<keyfile_name>`**: Model license file, please contact business for it (business email: `<qah@sensing-world.com>`)
-
-## Run APP
-The stereo_depth app supports is compatible with Sensing's S36 and S56 binocular cameras.Click here for the relevant drivers:https://github.com/SENSING-Technology/nvidia-jetson-camera-drivers.
-To obtain the required driver for your platform, please contact our technical support team: [<font style="color:rgb(68, 147, 248);">Sales@sensing-world.com</font>](mailto:Sales@sensing-world.com)
+#### 2. Online mode: real-time preview of deep video streams
 ```bash
-
-cd app/thor/S56
-chmod +x stereo_depth_app
-cp ../stereodepth.enc .
-cp <keyfile_name> .
-#Make sure the .enc and the .key files are in the current directory
-./stereo_depth_app stereodepth stereo_calibration.json 
+./sDepth_Demo -mode 1 -left /dev/video2 -right /dev/video3 -width 1920 -height 1536 -enc <model_filename> -lic <license_filename> -key ../config/vendor_public.pem
 ```
-The application uses `/dev/video4` and `/dev/video5` as the default video device nodes.  
-Please ensure that the camera driver is properly loaded before launching the program.
+### Command Line Arguments
+- **`-mode <0|1|2>`**: 0 for offline mode, 1/2 for online mode
+- **`-left <path>`**: Path to the left image (for offline mode) or left video device (for online mode)
+- **`-right <path>`**: Path to the right image (for offline mode) or right video device (for online mode)
+- **`-width <int>`**: Image width
+- **`-height <int>`**: Image height
+- **`-enc <model_filename>`**: Model file
+- **`-lic <license_filename>`**: Model license file
+- **`-key <pem_filename>`**: Vendor public key file, provided in the `config` directory
+- **`-json <calibra_filename>`**: Calibration parameter file, default to using the files in the `config` directory.
 
-If your camera is assigned to different device nodes, you can specify them using the following command:
+## Obtain The sDepth Model
+The sDepth model is not included in this repository. To obtain the model file and license, please contact our business team at `<sales@sensing-world.com>`
+
+### Obtain The Machine Code
+To obtain the machine code for licensing, please run the `device_finger` tool located in the `tools` directory:
+
 ```bash
-./stereo_depth_app stereodepth stereo_calibration.json --left-cam /dev/video0 --right-cam /dev/video1
+cd tools
+./device_finger --vendor-pub ../config/vendor_public.pem --out my_device.finger
 ```
+This will generate a device fingerprint file (`my_device.finger`) that you can send to our business team to obtain the license file for the sDepth model.

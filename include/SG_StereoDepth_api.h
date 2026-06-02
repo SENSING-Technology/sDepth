@@ -1,39 +1,55 @@
 #pragma once
 #include <string>
-#include "SG_StereoDepth_def.h"
+#include <opencv2/opencv.hpp>
 
 namespace sDepth {
 
-/**
- * @brief 初始化立体深度SDK
- * 
- * 初始化参数，对图像进行预处理
- * 
- * @param frame 左右目图像，在初始化中进行预处理
- * @param config SDK初始化配置参数，包括相机标定文件路径及深度估计模型路径
- * @return true 初始化成功
- * @return false 初始化失败（例如文件不存在或参数错误）
- */
-bool SG_STEREO_INIT(StereoFrame frame, StereoConfig config);
+enum SGMode {
+    MODE_PICTURE_INFER = 0,
+    MODE_YUV_VIDEO_INFER = 1,
+    MODE_RAW_VIDEO_INFER = 2
+};
+
+extern int mode_;
+extern int width_;
+extern int height_;
+extern std::string left_img_path;
+extern std::string right_img_path;
+extern std::string calib_file_path;
+extern std::string encrypted_file;
+extern std::string license_path;
+extern std::string pubkey_path;
 
 /**
- * @brief 生成单帧立体深度图像
- * 
- * 对输入的原始图像进行立体矫正和深度处理，并输出处理后的结果。
- * 
- * @param stereodepth_image 输出立体深度图像
- * @return true 图像处理成功
- * @return false 图像处理失败（例如SDK未初始化）
+ * @brief Initialize stereo depth SDK
+ *
+ * This function initializes the stereo depth pipeline, loads configuration,
+ * and prepares image preprocessing and inference backend.
+ *
+ * @return true if initialization succeeds
+ * @return false if initialization fails (e.g. invalid paths or missing resources)
  */
-bool SG_STEREO_PROCESS(cv::Mat& stereodepth_image);
+bool SG_STEREO_INIT();
 
 /**
- * @brief 释放SDK内部资源
- * 
- * 释放SDK在初始化或处理过程中分配的内存、缓存和其他资源。
- * 
- * @return true 成功释放资源
- * @return false 释放资源失败
+ * @brief Run stereo depth inference for a single frame
+ *
+ * Processes input stereo images, performs rectification and depth estimation,
+ * and outputs the resulting disparity or depth map.
+ *
+ * @return true if inference succeeds
+ * @return false if processing fails or SDK is not initialized
+ */
+bool SG_STEREO_PROCESS();
+
+/**
+ * @brief Release all SDK resources
+ *
+ * Frees memory, GPU buffers, threads, and other internal resources allocated
+ * during initialization or inference.
+ *
+ * @return true if cleanup succeeds
+ * @return false if cleanup fails
  */
 bool SG_STEREO_DEINIT();
 
