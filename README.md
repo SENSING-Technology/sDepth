@@ -1,6 +1,6 @@
 # sDepth SDK
 
-This project is a binocular depth estimation SDK based on C++ and TensorRT, running on NVIDIA Jetson Orin platform or the NVIDIA Jetson Thor platform.
+This project is a binocular depth estimation SDK based on C++ and TensorRT, running on NVIDIA Jetson Orin platform.
 
 ## Dependencies
 
